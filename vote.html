@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Vote</title>
+</head>
+<body>
+  <h1>Cast Your Vote</h1>
+  <div id="electionName"></div>
+  <form id="voteForm">
+    <div id="candidates">Loading candidates...</div>
+    <button type="submit">Confirm Vote</button>
+  </form>
+  <div id="msg"></div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const election_id = params.get('election_id');
+    async function loadCandidates() {
+      const res = await fetch(`/api/candidates?election_id=${election_id}`);
+      const list = await res.json();
+      const container = document.getElementById('candidates');
+      container.innerHTML = '';
+      if (!Array.isArray(list)) { container.innerText = 'No candidates'; return; }
+      list.forEach(c => {
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'candidate_id';
+        input.value = c.id;
+        label.appendChild(input);
+        label.append(' ' + c.name);
+        container.appendChild(label);
+        container.appendChild(document.createElement('br'));
+      });
+    }
+    document.getElementById('voteForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const picked = document.querySelector('input[name=candidate_id]:checked');
+      const msg = document.getElementById('msg');
+      if (!picked) { msg.innerText = 'Select a candidate'; return; }
+      const body = { candidate_id: picked.value, election_id };
+      const res = await fetch('/api/vote', { method: 'POST', headers: { 'Content-Type':'application/json' }, body: JSON.stringify(body) });
+      const j = await res.json();
+      if (res.ok) {
+        msg.innerText = j.message || 'Vote successful';
+      } else {
+        msg.innerText = j.error || JSON.stringify(j);
+      }
+    });
+
+    loadCandidates();
+  </script>
+</body>
+</html>

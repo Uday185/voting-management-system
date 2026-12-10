@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Voter Login</title>
+</head>
+<body>
+  <h1>Voter Login</h1>
+  <form id="loginForm">
+    <label>Voter ID: <input name="voter_id" required /></label><br/>
+    <label>Password: <input name="password" type="password" required /></label><br/>
+    <button type="submit">Login</button>
+  </form>
+
+  <div id="msg"></div>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const body = { voter_id: data.get('voter_id'), password: data.get('password') };
+      const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type':'application/json' }, body: JSON.stringify(body) });
+      const j = await res.json();
+      const msg = document.getElementById('msg');
+      if (res.ok) {
+        msg.innerText = 'Login ok. Redirecting to dashboard...';
+        window.location.href = '/dashboard.html';
+      } else {
+        msg.innerText = j.error || JSON.stringify(j);
+      }
+    });
+  </script>
+</body>
+</html>
